@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glow-Up Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  :root{
+    --bg:#fdf6f9;
+    --panel:#ffffff;
+    --panel-soft:#fff9fb;
+    --border:#f1dbe6;
+    --border-soft:#f6e8ee;
+    --ink:#2b1621;
+    --ink-soft:#8a6b78;
+    --ink-faint:#c3a7b3;
+    --pink:#ff4d94;
+    --pink-deep:#e0106a;
+    --pink-soft:#ffe4ef;
+    --pink-tag:#ffd6e8;
+    --str:#ff8a65;
+    --vit:#4fb0a5;
+    --int:#7c8cf8;
+    --dis:#e0a929;
+    --cha:#ff4d94;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    padding:28px 20px 60px 20px;
+  }
+
+  .wrap{ max-width:1160px; margin:0 auto; }
+
+  /* ---------- Notion-style top breadcrumb ---------- */
+  .crumb{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:0.78rem;
+    color:var(--ink-faint);
+    margin-bottom:10px;
+    font-weight:500;
+  }
+  .crumb b{ color:var(--ink-soft); font-weight:600; }
+
+  .page-title{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:6px;
+  }
+  .page-title .emoji{ font-size:2rem; }
+  .page-title h1{
+    font-size:1.9rem;
+    font-weight:800;
+    margin:0;
+    letter-spacing:-0.5px;
+  }
+  .page-sub{
+    color:var(--ink-soft);
+    font-size:0.88rem;
+    margin:0 0 22px 0;
+    font-weight:500;
+  }
+
+  /* ---------- Property row (like Notion page properties) ---------- */
+  .prop-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:26px;
+    padding-bottom:20px;
+    border-bottom:1px solid var(--border-soft);
+  }
+  .prop{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    padding:5px 12px 5px 9px;
+    border-radius:7px;
+    font-size:0.78rem;
+    font-weight:600;
+    color:var(--ink-soft);
+  }
+  .prop .prop-icon{ font-size:0.85rem; }
+  .prop .prop-val{ color:var(--ink); }
+  .prop.tag-level{ background:var(--pink); color:white; border-color:var(--pink); }
+  .prop.tag-level .prop-val{ color:white; }
+
+  /* ---------- Widget grid ---------- */
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap:16px;
+    margin-bottom:16px;
+  }
+  .col-4{ grid-column: span 4; }
+  .col-5{ grid-column: span 5; }
+  .col-7{ grid-column: span 7; }
+  .col-8{ grid-column: span 8; }
+  .col-12{ grid-column: span 12; }
+  @media (max-width:860px){
+    .col-4, .col-5, .col-7, .col-8{ grid-column: span 12; }
+  }
+
+  .widget{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:18px 18px 16px 18px;
+  }
+  .widget-title{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-size:0.72rem;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.6px;
+    color:var(--ink-faint);
+    margin-bottom:14px;
+  }
+
+  /* ---------- Level hero widget ---------- */
+  .hero-widget{
+    background:linear-gradient(135deg, #fff0f7 0%, #ffe0ee 100%);
+    border:1px solid var(--pink-tag);
+  }
+  .hero-level-row{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    margin-bottom:4px;
+  }
+  .hero-level-num{
+    font-size:3.2rem;
+    font-weight:800;
+    color:var(--pink-deep);
+    letter-spacing:-2px;
+    line-height:1;
+  }
+  .hero-level-label{
+    font-size:0.85rem;
+    font-weight:700;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+  }
+  .hero-title{
+    font-size:1rem;
+    font-weight:700;
+    color:var(--ink);
+    margin-bottom:16px;
+  }
+  .xp-track{
+    height:10px;
+    background:var(--pink-soft);
+    border-radius:8px;
+    overflow:hidden;
+    margin-bottom:6px;
+  }
+  .xp-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--pink), var(--pink-deep));
+    border-radius:8px;
+    transition:width 0.5s cubic-bezier(.2,.9,.3,1.2);
+  }
+  .xp-caption{
+    display:flex;
+    justify-content:space-between;
+    font-size:0.72rem;
+    font-weight:600;
+    color:var(--ink-soft);
+  }
+
+  /* ---------- Streak widget ---------- */
+  .streak-num{
+    font-size:2.4rem;
+    font-weight:800;
+    color:var(--pink-deep);
+    line-height:1;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .streak-caption{
+    font-size:0.78rem;
+    color:var(--ink-soft);
+    font-weight:500;
+    margin-top:6px;
+  }
+  .streak-dots{
+    display:flex;
+    gap:5px;
+    margin-top:14px;
+  }
+  .streak-dot{
+    width:10px; height:10px;
+    border-radius:3px;
+    background:var(--border);
+  }
+  .streak-dot.on{ background:var(--pink); }
+
+  /* ---------- Radar chart widget ---------- */
+  .radar-wrap{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  #radarCanvas{ max-width:100%; }
+
+  /* ---------- Stat bars widget ---------- */
+  .stat-bar-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:11px;
+  }
+  .stat-bar-row:last-child{ margin-bottom:0; }
+  .stat-bar-label{
+    width:88px;
+    flex-shrink:0;
+    font-size:0.76rem;
+    font-weight:700;
+    color:var(--ink-soft);
+    display:flex;
+    align-items:center;
+    gap:5px;
+  }
+  .stat-bar-track{
+    flex:1;
+    height:8px;
+    background:var(--pink-soft);
+    border-radius:6px;
+    overflow:hidden;
+  }
+  .stat-bar-fill{
+    height:100%;
+    border-radius:6px;
+    transition:width 0.4s ease;
+  }
+  .stat-bar-num{
+    width:22px;
+    text-align:right;
+    font-size:0.76rem;
+    font-weight:700;
+    color:var(--ink);
+    flex-shrink:0;
+  }
+
+  /* ---------- Quest database (table style) ---------- */
+  .db-toolbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:12px;
+  }
+  .db-count{
+    font-size:0.78rem;
+    color:var(--ink-soft);
+    font-weight:600;
+    background:var(--pink-soft);
+    padding:3px 10px;
+    border-radius:6px;
+  }
+  .quest-group-header{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:0.82rem;
+    font-weight:700;
+    color:var(--ink);
+    padding:10px 4px 8px 4px;
+    margin-top:6px;
+  }
+  .quest-group-header:first-child{ margin-top:0; }
+  .quest-group-header .chevron{
+    color:var(--ink-faint);
+    font-size:0.7rem;
+  }
+  .quest-group-count{
+    font-size:0.7rem;
+    color:var(--ink-faint);
+    font-weight:600;
+  }
+
+  .quest-row{
+    display:grid;
+    grid-template-columns: 28px 1fr auto auto;
+    align-items:center;
+    gap:12px;
+    padding:9px 8px;
+    border-radius:8px;
+    cursor:pointer;
+    border-bottom:1px solid var(--border-soft);
+  }
+  .quest-row:hover{ background:var(--panel-soft); }
+  .quest-row.done{ opacity:0.5; }
+  .quest-row.done .quest-name{ text-decoration:line-through; }
+
+  .quest-checkbox{
+    width:18px; height:18px;
+    border-radius:5px;
+    border:1.8px solid var(--ink-faint);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:11px;
+    color:white;
+    font-weight:800;
+    background:white;
+  }
+  .quest-checkbox.checked{
+    background:var(--pink);
+    border-color:var(--pink);
+  }
+  .quest-name{
+    font-size:0.85rem;
+    font-weight:500;
+    color:var(--ink);
+  }
+  .quest-stat-tag{
+    font-size:0.68rem;
+    font-weight:700;
+    padding:3px 9px;
+    border-radius:6px;
+    white-space:nowrap;
+  }
+  .quest-xp-tag{
+    font-size:0.68rem;
+    font-weight:700;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+
+  /* ---------- Calendar widget ---------- */
+  .cal-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:12px;
+  }
+  .cal-header button{
+    background:var(--panel-soft);
+    border:1px solid var(--border);
+    color:var(--ink-soft);
+    font-weight:700;
+    width:26px;
+    height:26px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:0.85rem;
+  }
+  .cal-header button:hover{ background:var(--pink-soft); }
+  .cal-month-label{
+    font-size:0.82rem;
+    font-weight:700;
+    color:var(--ink);
+  }
+  .cal-grid{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:3px;
+    text-align:center;
+  }
+  .cal-dow{
+    font-size:0.62rem;
+    font-weight:700;
+    color:var(--ink-faint);
+    padding-bottom:4px;
+  }
+  .cal-day{
+    aspect-ratio:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:7px;
+    font-size:0.74rem;
+    font-weight:600;
+    cursor:pointer;
+    color:var(--ink);
+    position:relative;
+  }
+  .cal-day:hover{ background:var(--pink-soft); }
+  .cal-day.empty{ cursor:default; }
+  .cal-day.empty:hover{ background:none; }
+  .cal-day.today{ background:var(--pink); color:white; }
+  .cal-day.selected:not(.today){ background:var(--pink-tag); }
+  .cal-day.has-note::after{
+    content:'';
+    position:absolute;
+    bottom:2px;
+    width:3.5px; height:3.5px;
+    border-radius:50%;
+    background:var(--pink-deep);
+  }
+  .cal-day.today.has-note::after{ background:white; }
+
+  /* ---------- Notes widget ---------- */
+  .notes-date-label{
+    font-size:0.76rem;
+    font-weight:700;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+  }
+  .note-input-row{
+    display:flex;
+    gap:7px;
+    margin-bottom:12px;
+  }
+  .note-input-row input{
+    flex:1;
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:8px 11px;
+    font-family:'Inter',sans-serif;
+    font-size:0.82rem;
+    outline:none;
+    background:var(--panel-soft);
+    color:var(--ink);
+  }
+  .note-input-row input:focus{ border-color:var(--pink); }
+  .note-input-row button{
+    background:var(--pink);
+    color:white;
+    border:none;
+    border-radius:8px;
+    padding:0 14px;
+    font-weight:700;
+    cursor:pointer;
+    font-size:0.8rem;
+  }
+  .note-input-row button:hover{ background:var(--pink-deep); }
+
+  .notes-list{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    max-height:170px;
+    overflow-y:auto;
+  }
+  .note-item{
+    background:var(--panel-soft);
+    border-left:3px solid var(--pink);
+    border-radius:0 7px 7px 0;
+    padding:7px 10px;
+    font-size:0.8rem;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+  }
+  .note-item .note-x{
+    cursor:pointer;
+    color:var(--ink-faint);
+    font-weight:700;
+    flex-shrink:0;
+  }
+  .note-item .note-x:hover{ color:var(--pink-deep); }
+  .no-notes{
+    font-size:0.78rem;
+    color:var(--ink-faint);
+    font-style:italic;
+    padding:6px 0;
+  }
+
+  ::-webkit-scrollbar{ width:5px; }
+  ::-webkit-scrollbar-thumb{ background:var(--pink-tag); border-radius:10px; }
+  ::-webkit-scrollbar{ height:6px; }
+
+  /* ---------- Habit Grid widget ---------- */
+  .habit-toolbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:12px;
+  }
+  .month-nav{
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .month-nav button{
+    background:var(--panel-soft);
+    border:1px solid var(--border);
+    color:var(--ink-soft);
+    font-weight:700;
+    width:24px; height:24px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:0.8rem;
+  }
+  .month-nav button:hover{ background:var(--pink-soft); }
+  .month-nav-label{
+    font-size:0.8rem;
+    font-weight:700;
+    color:var(--ink);
+    min-width:92px;
+    text-align:center;
+  }
+
+  .donut-row{
+    display:flex;
+    align-items:center;
+    gap:22px;
+    margin-bottom:18px;
+  }
+  .donut-wrap{ position:relative; flex-shrink:0; }
+  .donut-center{
+    position:absolute;
+    top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    text-align:center;
+  }
+  .donut-center .donut-frac{
+    font-size:1.15rem;
+    font-weight:800;
+    color:var(--pink-deep);
+    line-height:1;
+  }
+  .donut-center .donut-pct{
+    font-size:0.65rem;
+    font-weight:700;
+    color:var(--ink-faint);
+    margin-top:2px;
+  }
+  .donut-stats{
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+    flex:1;
+  }
+  .donut-stat-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    font-size:0.78rem;
+  }
+  .donut-stat-item .label{
+    color:var(--ink-soft);
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .donut-stat-item .val{
+    color:var(--ink);
+    font-weight:800;
+  }
+
+  .habit-grid-scroll{
+    overflow-x:auto;
+    padding-bottom:4px;
+  }
+  .habit-grid-table{
+    border-collapse:collapse;
+    width:100%;
+    min-width:640px;
+  }
+  .habit-grid-table th{
+    font-size:0.62rem;
+    font-weight:700;
+    color:var(--ink-faint);
+    text-transform:uppercase;
+    letter-spacing:0.3px;
+    padding:0 3px 8px 3px;
+    text-align:center;
+    white-space:nowrap;
+  }
+  .habit-grid-table th.habit-name-col{
+    text-align:left;
+    padding-left:4px;
+    min-width:150px;
+  }
+  .habit-grid-table th.week-divider{
+    border-left:1px solid var(--border-soft);
+  }
+  .habit-grid-table td{
+    padding:4px 3px;
+    text-align:center;
+    vertical-align:middle;
+  }
+  .habit-grid-table td.week-divider{
+    border-left:1px solid var(--border-soft);
+  }
+  .habit-row-name{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-size:0.8rem;
+    font-weight:600;
+    color:var(--ink);
+    white-space:nowrap;
+    padding-left:4px !important;
+    text-align:left !important;
+  }
+  .habit-row-pct{
+    font-size:0.68rem;
+    font-weight:700;
+    color:var(--pink-deep);
+    background:var(--pink-soft);
+    padding:1px 7px;
+    border-radius:5px;
+    margin-left:auto;
+  }
+  .habit-cell{
+    width:20px; height:20px;
+    border-radius:5px;
+    border:1.6px solid var(--border);
+    background:white;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-size:10px;
+    color:white;
+    font-weight:800;
+    transition:transform 0.1s ease;
+  }
+  .habit-cell:hover{ transform:scale(1.12); border-color:var(--pink); }
+  .habit-cell.checked{ background:var(--pink); border-color:var(--pink); }
+  .habit-cell.future{ opacity:0.35; cursor:default; }
+  .habit-cell.future:hover{ transform:none; border-color:var(--border); }
+  .habit-cell.today-col{ box-shadow:0 0 0 2px var(--pink-tag); }
+
+  .habit-add-row{
+    display:flex;
+    gap:8px;
+    margin-top:14px;
+  }
+  .habit-add-row input{
+    flex:1;
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:8px 11px;
+    font-family:'Inter',sans-serif;
+    font-size:0.8rem;
+    outline:none;
+    background:var(--panel-soft);
+    color:var(--ink);
+  }
+  .habit-add-row input:focus{ border-color:var(--pink); }
+  .habit-add-row button{
+    background:var(--pink);
+    color:white;
+    border:none;
+    border-radius:8px;
+    padding:0 14px;
+    font-weight:700;
+    cursor:pointer;
+    font-size:0.78rem;
+    white-space:nowrap;
+  }
+  .habit-add-row button:hover{ background:var(--pink-deep); }
+  .habit-del{
+    color:var(--ink-faint);
+    cursor:pointer;
+    font-size:0.7rem;
+    margin-left:4px;
+    flex-shrink:0;
+  }
+  .habit-del:hover{ color:var(--pink-deep); }
+
+  /* ---------- Consistency ranking widget ---------- */
+  .rank-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:8px 0;
+    border-bottom:1px solid var(--border-soft);
+  }
+  .rank-row:last-child{ border-bottom:none; }
+  .rank-num{
+    font-size:0.72rem;
+    font-weight:800;
+    color:var(--ink-faint);
+    width:16px;
+    flex-shrink:0;
+  }
+  .rank-name{
+    font-size:0.8rem;
+    font-weight:600;
+    color:var(--ink);
+    flex:1;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .rank-track{
+    width:70px;
+    height:6px;
+    background:var(--pink-soft);
+    border-radius:5px;
+    overflow:hidden;
+    flex-shrink:0;
+  }
+  .rank-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--pink), var(--pink-deep));
+    border-radius:5px;
+  }
+  .rank-pct{
+    font-size:0.72rem;
+    font-weight:800;
+    color:var(--pink-deep);
+    width:32px;
+    text-align:right;
+    flex-shrink:0;
+  }
+
+  /* ---------- Level up toast (subtle, Notion-like) ---------- */
+  .levelup-toast{
+    position:fixed;
+    bottom:24px;
+    left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--ink);
+    color:white;
+    padding:12px 22px;
+    border-radius:10px;
+    font-size:0.85rem;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.25);
+    opacity:0;
+    pointer-events:none;
+    transition:all 0.35s cubic-bezier(.2,.9,.3,1.2);
+    z-index:999;
+  }
+  .levelup-toast.show{
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+  }
+  .levelup-toast .lu-badge{
+    background:var(--pink);
+    padding:2px 9px;
+    border-radius:6px;
+    font-weight:800;
+    font-size:0.78rem;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="crumb">🌸 <b>Personal</b> / Glow-Up Routine / <b>Dashboard</b></div>
+  <div class="page-title">
+    <span class="emoji">🌷</span>
+    <h1>Glow-Up Dashboard</h1>
+  </div>
+  <p class="page-sub">Your daily routine, tracked like a stat sheet.</p>
+
+  <div class="prop-row">
+    <div class="prop tag-level"><span class="prop-icon">⭐</span><span>Level</span> <span class="prop-val" id="propLevel">1</span></div>
+    <div class="prop"><span class="prop-icon">🔥</span><span>Streak</span> <span class="prop-val" id="propStreak">0 days</span></div>
+    <div class="prop"><span class="prop-icon">✅</span><span>Today</span> <span class="prop-val" id="propToday">0/11</span></div>
+    <div class="prop"><span class="prop-icon">🏷️</span><span>Title</span> <span class="prop-val" id="propTitle">Rising Rookie</span></div>
+    <div class="prop" id="syncBtn" style="cursor:pointer; background:var(--pink); color:white; border-color:var(--pink-deep);"><span class="prop-icon">📡</span><span>Get Sync Code</span></div>
+  </div>
+
+  <div id="syncModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:999; align-items:center; justify-content:center; padding:20px;">
+    <div style="background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:22px; max-width:480px; width:100%; box-shadow:0 8px 30px rgba(0,0,0,0.3);">
+      <div style="font-size:0.95rem; font-weight:700; color:var(--pink-deep); margin-bottom:10px;">📡 Your Sync Code</div>
+      <p style="font-size:0.8rem; color:var(--ink-soft); margin:0 0 10px 0;">Copy this and send it to MJ so it shows up on the Us dashboard. Generate a fresh one anytime your progress changes.</p>
+      <textarea id="syncCodeText" readonly style="width:100%; height:90px; font-family:monospace; font-size:0.72rem; padding:8px; border:1px solid var(--border); border-radius:6px; resize:none; background:var(--panel-soft); color:var(--ink);"></textarea>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button id="syncCopyBtn" style="flex:1; padding:9px; border-radius:6px; border:1px solid var(--pink); background:var(--pink); color:white; font-weight:700; cursor:pointer;">Copy Code</button>
+        <button id="syncCloseBtn" style="padding:9px 16px; border-radius:6px; border:1px solid var(--border); background:var(--panel); color:var(--ink-soft); font-weight:600; cursor:pointer;">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- LEVEL HERO -->
+    <div class="widget hero-widget col-5">
+      <div class="widget-title">🎮 Player Status</div>
+      <div class="hero-level-row">
+        <span class="hero-level-num" id="heroLevel">1</span>
+        <span class="hero-level-label">Level</span>
+      </div>
+      <div class="hero-title" id="heroTitle">Rising Rookie</div>
+      <div class="xp-track"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+      <div class="xp-caption">
+        <span id="xpText">0 / 100 XP</span>
+        <span id="xpToNext">100 to next level</span>
+      </div>
+    </div>
+
+    <!-- STREAK -->
+    <div class="widget col-3">
+      <div class="widget-title">🔥 Streak</div>
+      <div class="streak-num"><span id="streakNum">0</span><span style="font-size:1rem;">days</span></div>
+      <div class="streak-caption">Complete every quest to extend it</div>
+      <div class="streak-dots" id="streakDots"></div>
+    </div>
+
+    <!-- RADAR STATS -->
+    <div class="widget col-4">
+      <div class="widget-title">📊 Stat Sheet</div>
+      <div class="radar-wrap">
+        <canvas id="radarCanvas" width="220" height="200"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- QUEST DATABASE -->
+    <div class="widget col-7">
+      <div class="db-toolbar">
+        <div class="widget-title" style="margin-bottom:0;">📋 Quest Log — Today</div>
+        <div class="db-count" id="dbCount">0/11 done</div>
+      </div>
+      <div id="questContainer"></div>
+    </div>
+
+    <!-- RIGHT COLUMN: stat bars + calendar -->
+    <div class="col-5">
+      <div class="widget" style="margin-bottom:16px;">
+        <div class="widget-title">📈 Stat Progress</div>
+        <div id="statBars"></div>
+      </div>
+
+      <div class="widget" style="margin-bottom:16px;">
+        <div class="cal-header">
+          <button id="prevMonth">‹</button>
+          <div class="cal-month-label" id="calMonthLabel"></div>
+          <button id="nextMonth">›</button>
+        </div>
+        <div class="cal-grid" id="calDow"></div>
+        <div class="cal-grid" id="calDays" style="margin-top:3px;"></div>
+      </div>
+
+      <div class="widget">
+        <div class="widget-title">💌 Notes</div>
+        <div class="notes-date-label" id="notesDateLabel"></div>
+        <div class="note-input-row">
+          <input type="text" id="noteInput" placeholder="Type a note & hit enter...">
+          <button id="noteAddBtn">Add</button>
+        </div>
+        <div class="notes-list" id="notesList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- TODAY'S PROGRESS DONUT -->
+    <div class="widget col-4">
+      <div class="widget-title">🚀 Today's Progress</div>
+      <div class="donut-row">
+        <div class="donut-wrap">
+          <canvas id="donutCanvas" width="110" height="110"></canvas>
+          <div class="donut-center">
+            <div class="donut-frac" id="donutFrac">0/11</div>
+            <div class="donut-pct" id="donutPct">0%</div>
+          </div>
+        </div>
+        <div class="donut-stats">
+          <div class="donut-stat-item"><span class="label">🔥 Current Streak</span><span class="val" id="donutStreak">0</span></div>
+          <div class="donut-stat-item"><span class="label">🏆 Best Streak</span><span class="val" id="donutBest">0</span></div>
+          <div class="donut-stat-item"><span class="label">📅 Week Progress</span><span class="val" id="donutWeek">0/0</span></div>
+          <div class="donut-stat-item"><span class="label">🗓️ Month Progress</span><span class="val" id="donutMonth">0/0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOST CONSISTENT HABITS RANKING -->
+    <div class="widget col-8">
+      <div class="widget-title">✨ Most Consistent Habits</div>
+      <div id="rankList"></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- WEEKLY HABIT GRID -->
+    <div class="widget col-12">
+      <div class="habit-toolbar">
+        <div class="widget-title" style="margin-bottom:0;">🌸 Habit Tracker Grid</div>
+        <div class="month-nav">
+          <button id="habitPrevMonth">‹</button>
+          <div class="month-nav-label" id="habitMonthLabel"></div>
+          <button id="habitNextMonth">›</button>
+        </div>
+      </div>
+      <div class="habit-grid-scroll">
+        <table class="habit-grid-table">
+          <thead>
+            <tr id="habitGridHeadRow"></tr>
+          </thead>
+          <tbody id="habitGridBody"></tbody>
+        </table>
+      </div>
+      <div class="habit-add-row">
+        <input type="text" id="habitNameInput" placeholder="Add a new habit to track (e.g. Drink 3L water 💧)...">
+        <button id="habitAddBtn">+ Add Habit</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="levelup-toast" id="levelUpToast">
+  <span class="lu-badge" id="luBadge">LV 2</span>
+  <span id="luText">Level up! You're now a Habit Hunter.</span>
+</div>
+
+<script>
+/* ---------------- DATA ---------------- */
+const TASKS = [
+  { group: "🌅 Morning", items: [
+    { text:"Wake up between 5:00–6:00 AM", stat:"DIS", xp:10 },
+    { text:"Soak chia seeds in water", stat:"VIT", xp:5 },
+    { text:"Shower & skincare routine", stat:"CHA", xp:10 }
+  ]},
+  { group: "🪢 Morning Workout", items: [
+    { text:"Complete 1,000 skips", stat:"STR", xp:20 }
+  ]},
+  { group: "🍽️ Breakfast — 11:00 AM", items: [
+    { text:"Eat protein + fruit meal", stat:"VIT", xp:10 }
+  ]},
+  { group: "📖 Personal Growth", items: [
+    { text:"Read a book", stat:"INT", xp:15 },
+    { text:"Learn one new skill", stat:"INT", xp:15 }
+  ]},
+  { group: "🍛 Lunch — 1:00 PM", items: [
+    { text:"Eat protein + fruit meal", stat:"VIT", xp:10 }
+  ]},
+  { group: "🗣️ Language Learning", items: [
+    { text:"Spend 30–60 min learning a language", stat:"INT", xp:15 }
+  ]},
+  { group: "🚶 Movement", items: [
+    { text:"Reach 10,000 steps", stat:"STR", xp:15 }
+  ]},
+  { group: "🏋️ Evening Workout", items: [
+    { text:"Strength training", stat:"STR", xp:15 },
+    { text:"100 jumping jacks", stat:"STR", xp:10 },
+    { text:"Burpees", stat:"STR", xp:10 },
+    { text:"20 in-and-outs", stat:"STR", xp:10 },
+    { text:"25–50 squats", stat:"STR", xp:10 }
+  ]},
+  { group: "🍽️ Dinner — 7:00 PM", items: [
+    { text:"Eat protein + fruit meal", stat:"VIT", xp:10 }
+  ]},
+  { group: "🌙 Evening", items: [
+    { text:"Crochet / hobby time", stat:"CHA", xp:10 }
+  ]},
+  { group: "😴 Sleep", items: [
+    { text:"Go to bed between 9:00–10:00 PM", stat:"DIS", xp:10 }
+  ]}
+];
+
+const STAT_META = {
+  STR:{ label:"Strength", color:"#ff8a65", bg:"#ffe8de" },
+  VIT:{ label:"Vitality", color:"#4fb0a5", bg:"#e2f4f1" },
+  INT:{ label:"Intellect", color:"#7c8cf8", bg:"#e9eaff" },
+  DIS:{ label:"Discipline", color:"#e0a929", bg:"#fdf1d8" },
+  CHA:{ label:"Charm", color:"#ff4d94", bg:"#ffe4ef" }
+};
+const STAT_ORDER = ["STR","VIT","INT","DIS","CHA"];
+
+const TITLES = [
+  { lv:1, title:"Rising Rookie" },
+  { lv:3, title:"Habit Hunter" },
+  { lv:6, title:"Glow Getter" },
+  { lv:10, title:"Discipline Duchess" },
+  { lv:15, title:"Radiant Warrior" },
+  { lv:20, title:"Elite It-Girl" },
+  { lv:30, title:"Legendary Queen" }
+];
+function titleForLevel(lv){
+  let t = TITLES[0].title;
+  for(const e of TITLES){ if(lv >= e.lv) t = e.title; }
+  return t;
+}
+function xpNeededForLevel(lv){ return 80 + (lv-1) * 25; }
+
+/* ---------------- STATE ---------------- */
+const STORAGE_KEY = "glowup_notion_state_v1";
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return {
+    doneByDate:{}, notesByDate:{}, totalXP:0,
+    stats:{STR:0,VIT:0,INT:0,DIS:0,CHA:0},
+    streak:0, lastCompletionDate:null,
+    streakHistory:[]
+  };
+}
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+let state = loadState();
+
+function todayKey(){ return dateKey(new Date()); }
+function dateKey(d){
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+const TODAY_KEY = todayKey();
+let selectedDateKey = TODAY_KEY;
+let calViewDate = new Date();
+
+function getLevelInfo(totalXP){
+  let level=1, remaining=totalXP;
+  while(remaining >= xpNeededForLevel(level)){ remaining -= xpNeededForLevel(level); level++; }
+  return { level, xpIntoLevel:remaining, xpForNext:xpNeededForLevel(level) };
+}
+
+function taskId(gi,ii){ return `g${gi}_i${ii}`; }
+function totalTaskCount(){ return TASKS.reduce((s,g)=>s+g.items.length,0); }
+
+/* ---------------- QUEST DB RENDER ---------------- */
+function renderQuests(){
+  const container = document.getElementById('questContainer');
+  container.innerHTML = '';
+  const doneSet = new Set(state.doneByDate[TODAY_KEY] || []);
+
+  TASKS.forEach((group, gi) => {
+    const header = document.createElement('div');
+    header.className = 'quest-group-header';
+    const doneInGroup = group.items.filter((_,ii)=>doneSet.has(taskId(gi,ii))).length;
+    header.innerHTML = `<span class="chevron">▾</span> ${group.group} <span class="quest-group-count">${doneInGroup}/${group.items.length}</span>`;
+    container.appendChild(header);
+
+    group.items.forEach((item, ii) => {
+      const id = taskId(gi, ii);
+      const isDone = doneSet.has(id);
+      const meta = STAT_META[item.stat];
+
+      const row = document.createElement('div');
+      row.className = 'quest-row' + (isDone ? ' done' : '');
+      row.innerHTML = `
+        <div class="quest-checkbox ${isDone ? 'checked' : ''}">${isDone ? '✓' : ''}</div>
+        <div class="quest-name">${item.text}</div>
+        <div class="quest-stat-tag" style="background:${meta.bg}; color:${meta.color};">${meta.label}</div>
+        <div class="quest-xp-tag">+${item.xp} XP</div>
+      `;
+      row.addEventListener('click', () => toggleQuest(gi, ii, id));
+      container.appendChild(row);
+    });
+  });
+
+  document.getElementById('dbCount').textContent = `${doneSet.size}/${totalTaskCount()} done`;
+  updateDashboard();
+}
+
+function toggleQuest(gi, ii, id){
+  if(!state.doneByDate[TODAY_KEY]) state.doneByDate[TODAY_KEY] = [];
+  const arr = state.doneByDate[TODAY_KEY];
+  const idx = arr.indexOf(id);
+  const item = TASKS[gi].items[ii];
+  const beforeLevel = getLevelInfo(state.totalXP).level;
+
+  if(idx === -1){
+    arr.push(id);
+    state.totalXP += item.xp;
+    state.stats[item.stat] += 1;
+    updateStreak();
+  } else {
+    arr.splice(idx,1);
+    state.totalXP = Math.max(0, state.totalXP - item.xp);
+    state.stats[item.stat] = Math.max(0, state.stats[item.stat] - 1);
+  }
+
+  saveState();
+  renderQuests();
+  renderCalendar();
+
+  const afterLevel = getLevelInfo(state.totalXP).level;
+  if(afterLevel > beforeLevel) showLevelUp(afterLevel);
+}
+
+function updateStreak(){
+  const allDoneToday = (state.doneByDate[TODAY_KEY] || []).length === totalTaskCount();
+  if(allDoneToday && state.lastCompletionDate !== TODAY_KEY){
+    state.streak += 1;
+    state.lastCompletionDate = TODAY_KEY;
+  }
+}
+
+/* ---------------- DASHBOARD WIDGETS ---------------- */
+function updateDashboard(){
+  const { level, xpIntoLevel, xpForNext } = getLevelInfo(state.totalXP);
+  const pct = Math.min(100, Math.round((xpIntoLevel / xpForNext) * 100));
+  const title = titleForLevel(level);
+
+  document.getElementById('propLevel').textContent = level;
+  document.getElementById('propStreak').textContent = `${state.streak} days`;
+  document.getElementById('propToday').textContent = `${(state.doneByDate[TODAY_KEY]||[]).length}/${totalTaskCount()}`;
+  document.getElementById('propTitle').textContent = title;
+
+  document.getElementById('heroLevel').textContent = level;
+  document.getElementById('heroTitle').textContent = title;
+  document.getElementById('xpFill').style.width = pct + '%';
+  document.getElementById('xpText').textContent = `${xpIntoLevel} / ${xpForNext} XP`;
+  document.getElementById('xpToNext').textContent = `${xpForNext - xpIntoLevel} to next level`;
+
+  document.getElementById('streakNum').textContent = state.streak;
+  renderStreakDots();
+
+  renderStatBars();
+  renderRadar();
+}
+
+function renderStreakDots(){
+  const wrap = document.getElementById('streakDots');
+  wrap.innerHTML = '';
+  const count = 14;
+  const on = Math.min(state.streak, count);
+  for(let i=0;i<count;i++){
+    const d = document.createElement('div');
+    d.className = 'streak-dot' + (i < on ? ' on' : '');
+    wrap.appendChild(d);
+  }
+}
+
+function renderStatBars(){
+  const wrap = document.getElementById('statBars');
+  wrap.innerHTML = '';
+  const maxVal = Math.max(5, ...STAT_ORDER.map(k => state.stats[k]));
+  STAT_ORDER.forEach(key => {
+    const meta = STAT_META[key];
+    const val = state.stats[key];
+    const pct = Math.min(100, (val / maxVal) * 100);
+    const row = document.createElement('div');
+    row.className = 'stat-bar-row';
+    row.innerHTML = `
+      <div class="stat-bar-label">${meta.label}</div>
+      <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${pct}%; background:${meta.color};"></div></div>
+      <div class="stat-bar-num">${val}</div>
+    `;
+    wrap.appendChild(row);
+  });
+}
+
+function renderRadar(){
+  const canvas = document.getElementById('radarCanvas');
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0,0,w,h);
+
+  const cx = w/2, cy = h/2 + 4;
+  const radius = Math.min(w,h)/2 - 34;
+  const n = STAT_ORDER.length;
+  const maxVal = Math.max(5, ...STAT_ORDER.map(k => state.stats[k]));
+
+  function pointFor(i, valueRatio){
+    const angle = (Math.PI * 2 * i / n) - Math.PI/2;
+    return {
+      x: cx + Math.cos(angle) * radius * valueRatio,
+      y: cy + Math.sin(angle) * radius * valueRatio
+    };
+  }
+
+  // grid rings
+  ctx.strokeStyle = '#f1dbe6';
+  ctx.lineWidth = 1;
+  [0.25,0.5,0.75,1].forEach(r => {
+    ctx.beginPath();
+    for(let i=0;i<=n;i++){
+      const p = pointFor(i % n, r);
+      if(i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y);
+    }
+    ctx.stroke();
+  });
+
+  // axis lines
+  ctx.strokeStyle = '#f6e8ee';
+  for(let i=0;i<n;i++){
+    const p = pointFor(i,1);
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.lineTo(p.x,p.y);
+    ctx.stroke();
+  }
+
+  // data polygon
+  ctx.beginPath();
+  STAT_ORDER.forEach((key,i) => {
+    const ratio = state.stats[key] / maxVal;
+    const p = pointFor(i, Math.max(0.06, ratio));
+    if(i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y);
+  });
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(255,77,148,0.18)';
+  ctx.fill();
+  ctx.strokeStyle = '#ff4d94';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // dots + labels
+  ctx.font = '600 9px Inter, sans-serif';
+  STAT_ORDER.forEach((key,i) => {
+    const meta = STAT_META[key];
+    const ratio = state.stats[key] / maxVal;
+    const p = pointFor(i, Math.max(0.06, ratio));
+    ctx.fillStyle = meta.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 3, 0, Math.PI*2);
+    ctx.fill();
+
+    const lp = pointFor(i, 1.22);
+    ctx.fillStyle = '#8a6b78';
+    ctx.textAlign = lp.x > cx+2 ? 'left' : (lp.x < cx-2 ? 'right' : 'center');
+    ctx.textBaseline = lp.y > cy+2 ? 'top' : (lp.y < cy-2 ? 'bottom' : 'middle');
+    ctx.fillText(meta.label, lp.x, lp.y);
+  });
+}
+
+function showLevelUp(newLevel){
+  document.getElementById('luBadge').textContent = `LV ${newLevel}`;
+  document.getElementById('luText').textContent = `Level up! You're now a ${titleForLevel(newLevel)}.`;
+  const toast = document.getElementById('levelUpToast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2600);
+}
+
+/* ---------------- CALENDAR ---------------- */
+const DOW = ['S','M','T','W','T','F','S'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function renderCalendarDow(){
+  const dowEl = document.getElementById('calDow');
+  dowEl.innerHTML = '';
+  DOW.forEach(d=>{
+    const el = document.createElement('div');
+    el.className = 'cal-dow';
+    el.textContent = d;
+    dowEl.appendChild(el);
+  });
+}
+
+function renderCalendar(){
+  const year = calViewDate.getFullYear();
+  const month = calViewDate.getMonth();
+  document.getElementById('calMonthLabel').textContent = `${MONTHS[month]} ${year}`;
+
+  const daysEl = document.getElementById('calDays');
+  daysEl.innerHTML = '';
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+
+  for(let i=0;i<firstDay;i++){
+    const empty = document.createElement('div');
+    empty.className = 'cal-day empty';
+    daysEl.appendChild(empty);
+  }
+
+  for(let day=1; day<=daysInMonth; day++){
+    const d = new Date(year, month, day);
+    const key = dateKey(d);
+    const el = document.createElement('div');
+    el.className = 'cal-day';
+    if(key === TODAY_KEY) el.classList.add('today');
+    if(key === selectedDateKey && key !== TODAY_KEY) el.classList.add('selected');
+    if(state.notesByDate[key] && state.notesByDate[key].length > 0) el.classList.add('has-note');
+    el.textContent = day;
+    el.addEventListener('click', () => {
+      selectedDateKey = key;
+      renderCalendar();
+      renderNotes();
+    });
+    daysEl.appendChild(el);
+  }
+}
+
+document.getElementById('prevMonth').addEventListener('click', ()=>{
+  calViewDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth()-1, 1);
+  renderCalendar();
+});
+document.getElementById('nextMonth').addEventListener('click', ()=>{
+  calViewDate = new Date(calViewDate.getFullYear(), calViewDate.getMonth()+1, 1);
+  renderCalendar();
+});
+
+/* ---------------- NOTES ---------------- */
+function formatDateLabel(key){
+  const [y,m,d] = key.split('-').map(Number);
+  const dt = new Date(y, m-1, d);
+  return dt.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+}
+
+function renderNotes(){
+  document.getElementById('notesDateLabel').textContent =
+    (selectedDateKey === TODAY_KEY ? "Today · " : "") + formatDateLabel(selectedDateKey);
+
+  const listEl = document.getElementById('notesList');
+  listEl.innerHTML = '';
+  const notes = state.notesByDate[selectedDateKey] || [];
+
+  if(notes.length === 0){
+    const empty = document.createElement('div');
+    empty.className = 'no-notes';
+    empty.textContent = 'No notes yet for this day 🌷';
+    listEl.appendChild(empty);
+    return;
+  }
+
+  notes.forEach((note, idx) => {
+    const item = document.createElement('div');
+    item.className = 'note-item';
+    item.innerHTML = `<span>${escapeHtml(note)}</span><span class="note-x" title="Delete">✕</span>`;
+    item.querySelector('.note-x').addEventListener('click', () => {
+      state.notesByDate[selectedDateKey].splice(idx,1);
+      saveState();
+      renderNotes();
+      renderCalendar();
+    });
+    listEl.appendChild(item);
+  });
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function addNote(){
+  const input = document.getElementById('noteInput');
+  const val = input.value.trim();
+  if(!val) return;
+  if(!state.notesByDate[selectedDateKey]) state.notesByDate[selectedDateKey] = [];
+  state.notesByDate[selectedDateKey].push(val);
+  saveState();
+  input.value = '';
+  renderNotes();
+  renderCalendar();
+}
+
+document.getElementById('noteAddBtn').addEventListener('click', addNote);
+document.getElementById('noteInput').addEventListener('keydown', (e)=>{ if(e.key === 'Enter') addNote(); });
+
+/* ---------------- HABIT GRID TRACKER ---------------- */
+const HABIT_STORAGE_KEY = "glowup_habit_grid_v1";
+const DEFAULT_HABITS = [
+  { id:"h1", name:"Wake up at 6AM", icon:"🌅" },
+  { id:"h2", name:"Drink 3L water", icon:"💧" },
+  { id:"h3", name:"Gym workout", icon:"🏋️" },
+  { id:"h4", name:"Read 10 pages", icon:"📖" },
+  { id:"h5", name:"Meditation", icon:"🧘" },
+  { id:"h6", name:"Study 1 hour", icon:"🎓" },
+  { id:"h7", name:"Skincare routine", icon:"✨" },
+  { id:"h8", name:"No phone after 9PM", icon:"🚫" }
+];
+
+function loadHabitState(){
+  try{
+    const raw = localStorage.getItem(HABIT_STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return { habits: DEFAULT_HABITS, checks:{} }; // checks: { "habitId_YYYY-MM-DD": true }
+}
+function saveHabitState(){ localStorage.setItem(HABIT_STORAGE_KEY, JSON.stringify(habitState)); }
+let habitState = loadHabitState();
+let habitViewDate = new Date();
+habitViewDate.setDate(1);
+
+function habitKey(id, key){ return `${id}_${key}`; }
+function isFutureDate(d){
+  const t = new Date(); t.setHours(0,0,0,0);
+  const dd = new Date(d); dd.setHours(0,0,0,0);
+  return dd > t;
+}
+
+function toggleHabitCheck(id, key, cellEl){
+  const k = habitKey(id, key);
+  if(habitState.checks[k]){
+    delete habitState.checks[k];
+  } else {
+    habitState.checks[k] = true;
+  }
+  saveHabitState();
+  renderHabitGrid();
+  renderDonut();
+  renderRankList();
+}
+
+function renderHabitGrid(){
+  const year = habitViewDate.getFullYear();
+  const month = habitViewDate.getMonth();
+  document.getElementById('habitMonthLabel').textContent = `${MONTHS[month]} ${year}`;
+
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const dayDates = [];
+  for(let d=1; d<=daysInMonth; d++) dayDates.push(new Date(year, month, d));
+
+  // header row
+  const headRow = document.getElementById('habitGridHeadRow');
+  headRow.innerHTML = '<th class="habit-name-col">Habit</th>';
+  dayDates.forEach((d,i) => {
+    const isNewWeek = d.getDay() === 1 && i !== 0; // Monday divider
+    const th = document.createElement('th');
+    if(isNewWeek) th.classList.add('week-divider');
+    th.textContent = d.getDate();
+    headRow.appendChild(th);
+  });
+  const thPct = document.createElement('th');
+  thPct.textContent = '%';
+  headRow.appendChild(thPct);
+
+  // body rows
+  const body = document.getElementById('habitGridBody');
+  body.innerHTML = '';
+  habitState.habits.forEach(habit => {
+    const tr = document.createElement('tr');
+
+    const nameTd = document.createElement('td');
+    nameTd.innerHTML = `<div class="habit-row-name"><span>${habit.icon || '•'}</span><span>${escapeHtml(habit.name)}</span><span class="habit-del" title="Remove habit" data-id="${habit.id}">✕</span></div>`;
+    tr.appendChild(nameTd);
+
+    let doneCount = 0, trackedCount = 0;
+    dayDates.forEach((d,i) => {
+      const key = dateKey(d);
+      const future = isFutureDate(d);
+      const checked = !!habitState.checks[habitKey(habit.id, key)];
+      if(!future){ trackedCount++; if(checked) doneCount++; }
+
+      const td = document.createElement('td');
+      const isNewWeek = d.getDay() === 1 && i !== 0;
+      if(isNewWeek) td.classList.add('week-divider');
+
+      const cell = document.createElement('div');
+      cell.className = 'habit-cell' + (checked ? ' checked' : '') + (future ? ' future' : '') + (key === TODAY_KEY ? ' today-col' : '');
+      cell.textContent = checked ? '✓' : '';
+      if(!future){
+        cell.addEventListener('click', () => toggleHabitCheck(habit.id, key, cell));
+      }
+      td.appendChild(cell);
+      tr.appendChild(td);
+    });
+
+    const pctTd = document.createElement('td');
+    const pct = trackedCount > 0 ? Math.round((doneCount/trackedCount)*100) : 0;
+    pctTd.innerHTML = `<span class="habit-row-pct">${pct}%</span>`;
+    tr.appendChild(pctTd);
+
+    body.appendChild(tr);
+  });
+
+  body.querySelectorAll('.habit-del').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = btn.getAttribute('data-id');
+      habitState.habits = habitState.habits.filter(h => h.id !== id);
+      Object.keys(habitState.checks).forEach(k => { if(k.startsWith(id+'_')) delete habitState.checks[k]; });
+      saveHabitState();
+      renderHabitGrid();
+      renderDonut();
+      renderRankList();
+    });
+  });
+}
+
+document.getElementById('habitPrevMonth').addEventListener('click', ()=>{
+  habitViewDate = new Date(habitViewDate.getFullYear(), habitViewDate.getMonth()-1, 1);
+  renderHabitGrid();
+});
+document.getElementById('habitNextMonth').addEventListener('click', ()=>{
+  habitViewDate = new Date(habitViewDate.getFullYear(), habitViewDate.getMonth()+1, 1);
+  renderHabitGrid();
+});
+
+function addHabit(){
+  const input = document.getElementById('habitNameInput');
+  const val = input.value.trim();
+  if(!val) return;
+  const id = 'h' + Date.now();
+  habitState.habits.push({ id, name: val, icon: '🌷' });
+  saveHabitState();
+  input.value = '';
+  renderHabitGrid();
+  renderDonut();
+  renderRankList();
+}
+document.getElementById('habitAddBtn').addEventListener('click', addHabit);
+document.getElementById('habitNameInput').addEventListener('keydown', (e)=>{ if(e.key === 'Enter') addHabit(); });
+
+/* ---- Today's Progress Donut ---- */
+function renderDonut(){
+  const habits = habitState.habits;
+  const total = habits.length;
+  const doneToday = habits.filter(h => habitState.checks[habitKey(h.id, TODAY_KEY)]).length;
+  const pct = total > 0 ? Math.round((doneToday/total)*100) : 0;
+
+  document.getElementById('donutFrac').textContent = `${doneToday}/${total}`;
+  document.getElementById('donutPct').textContent = `${pct}%`;
+
+  // streaks: a day counts as "complete" if all habits checked that day
+  const { current, best } = computeHabitStreaks();
+  document.getElementById('donutStreak').textContent = current;
+  document.getElementById('donutBest').textContent = best;
+
+  // week progress
+  const now = new Date();
+  const weekStart = new Date(now);
+  weekStart.setDate(now.getDate() - ((now.getDay()+6)%7)); // Monday start
+  let weekDone = 0, weekTotal = 0;
+  for(let i=0;i<7;i++){
+    const d = new Date(weekStart); d.setDate(weekStart.getDate()+i);
+    if(isFutureDate(d)) continue;
+    const key = dateKey(d);
+    habits.forEach(h => { weekTotal++; if(habitState.checks[habitKey(h.id,key)]) weekDone++; });
+  }
+  document.getElementById('donutWeek').textContent = `${weekDone}/${weekTotal}`;
+
+  // month progress
+  const year = now.getFullYear(), month = now.getMonth();
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  let monthDone = 0, monthTotal = 0;
+  for(let d=1; d<=Math.min(daysInMonth, now.getDate()); d++){
+    const key = dateKey(new Date(year, month, d));
+    habits.forEach(h => { monthTotal++; if(habitState.checks[habitKey(h.id,key)]) monthDone++; });
+  }
+  document.getElementById('donutMonth').textContent = `${monthDone}/${monthTotal}`;
+
+  drawDonutCanvas(pct);
+}
+
+function computeHabitStreaks(){
+  const habits = habitState.habits;
+  if(habits.length === 0) return { current:0, best:0 };
+  let current = 0, best = 0, running = 0;
+  let d = new Date();
+  d.setHours(0,0,0,0);
+  // walk backwards from today
+  let stillCounting = true;
+  for(let i=0; i<730; i++){
+    const key = dateKey(d);
+    const allDone = habits.every(h => habitState.checks[habitKey(h.id,key)]);
+    if(allDone){
+      running++;
+      if(stillCounting) current = running;
+      best = Math.max(best, running);
+    } else {
+      running = 0;
+      if(i===0) stillCounting = false; // today not done yet, don't break streak display for "current"
+      else stillCounting = false;
+    }
+    d.setDate(d.getDate()-1);
+  }
+  return { current, best };
+}
+
+function drawDonutCanvas(pct){
+  const canvas = document.getElementById('donutCanvas');
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0,0,w,h);
+  const cx = w/2, cy = h/2, radius = w/2 - 8, thickness = 12;
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI*2);
+  ctx.strokeStyle = '#ffe4ef';
+  ctx.lineWidth = thickness;
+  ctx.stroke();
+
+  if(pct > 0){
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, -Math.PI/2, -Math.PI/2 + (Math.PI*2*pct/100));
+    ctx.strokeStyle = '#ff4d94';
+    ctx.lineWidth = thickness;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  }
+}
+
+/* ---- Most Consistent Habits ranking ---- */
+function renderRankList(){
+  const wrap = document.getElementById('rankList');
+  wrap.innerHTML = '';
+
+  const now = new Date();
+  const stats = habitState.habits.map(h => {
+    let done = 0, tracked = 0;
+    Object.keys(habitState.checks).forEach(k => {
+      if(k.startsWith(h.id + '_')){
+        const dateStr = k.slice(h.id.length + 1);
+        if(!isFutureDate(new Date(dateStr))) done++;
+      }
+    });
+    // tracked = days since habit existed roughly = count all past days checked or not; approximate using days since first check or 30
+    tracked = Math.max(done, 1);
+    return { name: h.name, icon: h.icon, done };
+  });
+
+  // compute percentage relative to days elapsed this month (simple, matches grid % logic)
+  const year = now.getFullYear(), month = now.getMonth();
+  const daysElapsed = now.getDate();
+
+  const ranked = habitState.habits.map(h => {
+    let done = 0;
+    for(let d=1; d<=daysElapsed; d++){
+      const key = dateKey(new Date(year, month, d));
+      if(habitState.checks[habitKey(h.id, key)]) done++;
+    }
+    const pct = daysElapsed > 0 ? Math.round((done/daysElapsed)*100) : 0;
+    return { name: h.name, icon: h.icon, pct };
+  }).sort((a,b) => b.pct - a.pct);
+
+  if(ranked.length === 0){
+    wrap.innerHTML = '<div class="no-notes">Add habits to see your consistency ranking 🌸</div>';
+    return;
+  }
+
+  ranked.forEach((r, i) => {
+    const row = document.createElement('div');
+    row.className = 'rank-row';
+    row.innerHTML = `
+      <div class="rank-num">${i+1}</div>
+      <div class="rank-name">${r.icon || '•'} ${escapeHtml(r.name)}</div>
+      <div class="rank-track"><div class="rank-fill" style="width:${r.pct}%;"></div></div>
+      <div class="rank-pct">${r.pct}%</div>
+    `;
+    wrap.appendChild(row);
+  });
+}
+
+/* ---------------- SYNC CODE (share progress with partner) ---------------- */
+function buildSyncPayload(){
+  const { level } = getLevelInfo(state.totalXP);
+  return {
+    who: "Prince",
+    theme: "notion",
+    level,
+    title: titleForLevel(level),
+    totalXP: state.totalXP,
+    streak: state.streak,
+    stats: state.stats,
+    today: `${(state.doneByDate[TODAY_KEY]||[]).length}/${totalTaskCount()}`,
+    ts: Date.now()
+  };
+}
+function encodeSyncCode(obj){ return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); }
+
+document.getElementById('syncBtn').addEventListener('click', () => {
+  const code = encodeSyncCode(buildSyncPayload());
+  document.getElementById('syncCodeText').value = code;
+  document.getElementById('syncModal').style.display = 'flex';
+});
+document.getElementById('syncCloseBtn').addEventListener('click', () => {
+  document.getElementById('syncModal').style.display = 'none';
+});
+document.getElementById('syncCopyBtn').addEventListener('click', () => {
+  const ta = document.getElementById('syncCodeText');
+  ta.select();
+  navigator.clipboard.writeText(ta.value).then(()=>{
+    const btn = document.getElementById('syncCopyBtn');
+    const old = btn.textContent;
+    btn.textContent = 'Copied ✓';
+    setTimeout(()=>{ btn.textContent = old; }, 1500);
+  }).catch(()=>{ document.execCommand('copy'); });
+});
+
+/* ---------------- INIT ---------------- */
+renderCalendarDow();
+renderCalendar();
+renderNotes();
+renderQuests();
+renderHabitGrid();
+renderDonut();
+renderRankList();
+</script>
+</body>
+</html>
